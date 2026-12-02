@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>BLOKI PRAHA</title>
+<style>
+  :root {
+    --bg-top: #070b16;
+    --bg-mid: #0d152a;
+    --bg-bot: #11182c;
+    --panel-bg: rgba(16, 25, 48, 0.72);
+    --panel-border: rgba(148, 178, 255, 0.14);
+    --text-main: #f4f7ff;
+    --text-muted: #8b9bc2;
+    --gold: #ffbe2e;
+    --gold-glow: rgba(255, 190, 46, 0.35);
+    --accent: #4da3ff;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #162447 0%, var(--bg-mid) 45%, var(--bg-top) 100%);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: max(10px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* Header */
+  header {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 5;
+    flex-shrink: 0;
+  }
+
+  .top-row {
+    width: 100%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+  }
+
+  .logo {
+    font-size: clamp(1.35rem, 4.5vw, 2rem);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #ffffff 0%, #b8d4ff 45%, #ffcf5c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(77, 163, 255, 0.25));
+    line-height: 1.1;
+  }
+
+  .sound-btn {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--panel-border);
+    background: var(--panel-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .sound-btn:hover {
+    background: rgba(28, 43, 80, 0.85);
+    border-color: rgba(148, 178, 255, 0.32);
+  }
+
+  .sound-btn:active {
+    transform: translateY(-50%) scale(0.92);
+  }
+
+  .sound-btn svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .stats-bar {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 14px;
+    padding: 7px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 22px rgba(0, 0, 0, 0.28);
+  }
+
+  .stat-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .crown-icon {
+    width: 15px;
+    height: 15px;
+    fill: var(--gold);
+    filter: drop-shadow(0 0 6px var(--gold-glow));
+    flex-shrink: 0;
+  }
+
+  .stat-value {
+    font-size: clamp(1.1rem, 3.4vw, 1.45rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stat-value.best {
+    color: var(--gold);
+    text-shadow: 0 0 14px rgba(255, 190, 46, 0.25);
+  }
+
+  .stat-value.bump {
+    transform: scale(1.16);
+  }
+
+  /* Main Stage */
+  #stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+  }
+
+  /* Game Over Modal */
+  #gameover-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 9, 20, 0.68);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s ease;
+    z-index: 30;
+  }
+
+  #gameover-overlay.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 360px;
+    background: linear-gradient(165deg, rgba(22, 34, 64, 0.95) 0%, rgba(11, 17, 34, 0.98) 100%);
+    border: 1px solid rgba(155, 185, 255, 0.22);
+    border-radius: 24px;
+    padding: 24px 22px;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transform: translateY(20px) scale(0.95);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #gameover-overlay.visible .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-title {
+    font-size: 1.55rem;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .modal-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+
+  .new-record-badge {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 0 auto 14px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 190, 46, 0.16);
+    border: 1px solid rgba(255, 190, 46, 0.45);
+    color: var(--gold);
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .new-record-badge.show {
+    display: inline-flex;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .summary-box {
+    background: rgba(8, 13, 27, 0.68);
+    border: 1px solid rgba(148, 178, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 10px;
+  }
+
+  .summary-box.full {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    margin-bottom: 18px;
+  }
+
+  .summary-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+  }
+
+  .summary-val {
+    font-size: 1.35rem;
+    font-weight: 800;
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-val.gold {
+    color: var(--gold);
+  }
+
+  .summary-val.combo {
+    font-size: 1.05rem;
+    margin-top: 0;
+    color: #7cc4ff;
+  }
+
+  .restart-btn {
+    width: 100%;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 55%, #8b5cf6 100%);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+
+  .restart-btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .restart-btn:active {
+    transform: scale(0.97);
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="top-row">
+      <h1 class="logo">BLOKI PRAHA</h1>
+      <button id="sound-toggle" class="sound-btn" type="button" aria-label="Звук" title="Включить/выключить звук">
+        <svg id="icon-sound-on" viewBox="0 0 24 24">
+          <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" style="display:none;">
+          <path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+        </svg>
+      </button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-card">
+        <span class="stat-label">Счёт</span>
+        <span id="score-val" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">
+          <svg class="crown-icon" viewBox="0 0 24 24">
+            <path d="M5 18h14v2H5v-2zm0-2-2-9 5.5 4L12 5l3.5 6L21 7l-2 9H5z"/>
+          </svg>
+          Рекорд
+        </span>
+        <span id="best-val" class="stat-value best">0</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="stage-wrap">
+    <canvas id="game-canvas"></canvas>
+  </div>
+</div>
+
+<div id="gameover-overlay" role="dialog" aria-modal="true" aria-labelledby="go-title">
+  <div class="modal-card">
+    <h2 id="go-title" class="modal-title">Ходов нет</h2>
+    <p class="modal-sub">Поле заполнено, но игра продолжается на новом круге</p>
+    <div id="new-record-badge" class="new-record-badge">
+      <svg class="crown-icon" viewBox="0 0 24 24">
+        <path d="M5 18h14v2H5v-2zm0-2-2-9 5.5 4L12 5l3.5 6L21 7l-2 9H5z"/>
+      </svg>
+      Новый рекорд!
+    </div>
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-label">Счёт</div>
+        <div id="go-score" class="summary-val">0</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-label">Рекорд</div>
+        <div id="go-best" class="summary-val gold">0</div>
+      </div>
+      <div class="summary-box full">
+        <span class="summary-label">Макс. комбо / серия</span>
+        <span id="go-combo" class="summary-val combo">x1 · 0</span>
+      </div>
+    </div>
+    <button id="restart-btn" class="restart-btn" type="button">Играть снова</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. СОЧНАЯ ПАЛИТРА БЛОКОВ (ЯНТАРНЫЙ, ИЗУМРУДНЫЙ, РУБИНОВЫЙ, САПФИРОВЫЙ, АМЕТИСТОВЫЙ)
+     ========================================================= */
+  const PALETTES = [
+    {
+      name: 'amber',
+      base: '#f59e0b',
+      light: '#fde68a',
+      mid: '#fbbf24',
+      dark: '#b45309',
+      glow: 'rgba(245, 158, 11, 0.55)'
+    },
+    {
+      name: 'emerald',
+      base: '#10b981',
+      light: '#a7f3d0',
+      mid: '#34d399',
+      dark: '#047857',
+      glow: 'rgba(16, 185, 129, 0.55)'
+    },
+    {
+      name: 'ruby',
+      base: '#f43f5e',
+      light: '#fecdd3',
+      mid: '#fb7185',
+      dark: '#be123c',
+      glow: 'rgba(244, 63, 94, 0.55)'
+    },
+    {
+      name: 'sapphire',
+      base: '#3b82f6',
+      light: '#bfdbfe',
+      mid: '#60a5fa',
+      dark: '#1d4ed8',
+      glow: 'rgba(59, 130, 246, 0.55)'
+    },
+    {
+      name: 'amethyst',
+      base: '#a855f7',
+      light: '#e9d5ff',
+      mid: '#c084fc',
+      dark: '#7e22ce',
+      glow: 'rgba(168, 85, 247, 0.55)'
+    }
+  ];
+
+  /* =========================================================
+     2. ПОЛИМИНО (1x1..1x5, 2x2, 3x3, L, T, Z)
+     ========================================================= */
+  const RAW_SHAPES = [
+    // 1x1
+    [[1]],
+    // 1x2 & 2x1
+    [[1, 1]],
+    [[1], [1]],
+    // 1x3 & 3x1
+    [[1, 1, 1]],
+    [[1], [1], [1]],
+    // 1x4 & 4x1
+    [[1, 1, 1, 1]],
+    [[1], [1], [1], [1]],
+    // 1x5 & 5x1
+    [[1, 1, 1, 1, 1]],
+    [[1], [1], [1], [1], [1]],
+    // 2x2
+    [
+      [1, 1],
+      [1, 1]
+    ],
+    // 3x3
+    [
+      [1, 1, 1],
+      [1, 1, 1],
+      [1, 1, 1]
+    ],
+    // L-образные (все 4 ориентации)
+    [
+      [1, 0],
+      [1, 0],
+      [1, 1]
+    ],
+    [
+      [1, 1, 1],
+      [1, 0, 0]
+    ],
+    [
+      [1, 1],
+      [0, 1],
+      [0, 1]
+    ],
+    [
+      [0, 0, 1],
+      [1, 1, 1]
+    ],
+    // Короткие L / J уголки
+    [
+      [1, 0],
+      [1, 1]
+    ],
+    [
+      [1, 1],
+      [1, 0]
+    ],
+    [
+      [1, 1],
+      [0, 1]
+    ],
+    [
+      [0, 1],
+      [1, 1]
+    ],
+    // T-образные (все 4 ориентации)
+    [
+      [1, 1, 1],
+      [0, 1, 0]
+    ],
+    [
+      [0, 1, 0],
+      [1, 1, 1]
+    ],
+    [
+      [1, 0],
+      [1, 1],
+      [1, 0]
+    ],
+    [
+      [0, 1],
+      [1, 1],
+      [0, 1]
+    ],
+    // Z-образные / S-образные
+    [
+      [1, 1, 0],
+      [0, 1, 1]
+    ],
+    [
+      [0, 1, 1],
+      [1, 1, 0]
+    ],
+    [
+      [0, 1],
+      [1, 1],
+      [1, 0]
+    ],
+    [
+      [1, 0],
+      [1, 1],
+      [0, 1]
+    ]
+  ];
+
+  const SHAPES = RAW_SHAPES.map((matrix) => {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const cells = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (matrix[r][c]) cells.push({ r, c });
+      }
+    }
+    return { matrix, rows, cols, cells, cellCount: cells.length };
+  });
+
+  /* =========================================================
+     3. ПРОЦЕДУРНЫЙ ЗВУК (WEB AUDIO API)
+     ========================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      try {
+        const saved = localStorage.getItem('bloki_praha_muted');
+        if (saved === '1') this.muted = true;
+      } catch (_) {}
+    }
+
+    unlock() {
+      if (this.muted) return;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    setMuted(mute) {
+      this.muted = mute;
+      try {
+        localStorage.setItem('bloki_praha_muted', mute ? '1' : '0');
+      } catch (_) {}
+      if (!mute) {
+        this.unlock();
+        this.playPickup();
+      }
+    }
+
+    playPickup() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.055);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.065);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    playDrop() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(115, now + 0.08);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    playInvalid() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.linearRampToValueAtTime(125, now + 0.11);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.125);
+    }
+
+    playClear(linesCount, comboOrStreak) {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      // Нарастающий мажорный пентатонический / аккордовый ряд
+      const baseSemitone = Math.min(12, Math.max(0, (comboOrStreak - 1) * 2 + (linesCount - 1)));
+      const chordRatios = [1, 1.25, 1.498, 1.875, 2.0];
+      const notes = Math.min(5, 2 + linesCount);
+      const rootFreq = 330 * Math.pow(2, baseSemitone / 12);
+
+      for (let i = 0; i < notes; i++) {
+        const start = now + i * 0.048;
+        const dur = 0.28 + i * 0.03;
+        const osc = this.ctx.createOscillator();
+        const sub = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        const freq = rootFreq * chordRatios[i];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(freq * 1.5, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.12 / Math.sqrt(notes), start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+
+        osc.connect(gain);
+        sub.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(start);
+        sub.start(start);
+        osc.stop(start + dur + 0.02);
+        sub.stop(start + dur + 0.02);
+      }
+    }
+
+    playGameOver() {
+      if (this.muted || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      const freqs = [392.0, 349.23, 311.13, 261.63];
+      freqs.forEach((f, idx) => {
+        const t = now + idx * 0.13;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        osc.frequency.linearRampToValueAtTime(f * 0.96, t + 0.24);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.28);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+  }
+
+  /* =========================================================
+     4. СОСТОЯНИЕ ИГРЫ И ЛОГИКА ПОЛЯ 8x8
+     ========================================================= */
+  const GRID_SIZE = 8;
+
+  const state = {
+    grid: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null)),
+    // Визуальный масштаб каждой клетки поля (для анимации появления/сгорания)
+    cellPop: Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(1)),
+    dockPieces: [null, null, null], // { id, shape, palette, scale, targetScale, offsetY, targetOffsetY, alpha }
+    score: 0,
+    displayScore: 0,
+    bestScore: 0,
+    streak: 0,
+    comboMultiplier: 1,
+    maxCombo: 1,
+    maxStreak: 0,
+    isGameOver: false,
+    gameOverAnimProgress: 0,
+    shakeTime: 0,
+    shakeMagnitude: 0,
+    particles: [],
+    floatingTexts: [],
+    drag: null, // { dockIndex, pointerId, x, y, grabCol, grabRow, hoverRow, hoverCol, canPlace, clearRows, clearCols }
+    lastTime: 0,
+    newRecordReached: false
+  };
+
+  const sound = new SoundEngine();
+
+  // DOM элементы
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const stageWrap = document.getElementById('stage-wrap');
+  const scoreEl = document.getElementById('score-val');
+  const bestEl = document.getElementById('best-val');
+  const soundBtn = document.getElementById('sound-toggle');
+  const soundOnIcon = document.getElementById('icon-sound-on');
+  const soundOffIcon = document.getElementById('icon-sound-off');
+  const overlayEl = document.getElementById('gameover-overlay');
+  const goScoreEl = document.getElementById('go-score');
+  const goBestEl = document.getElementById('go-best');
+  const goComboEl = document.getElementById('go-combo');
+  const newRecordBadge = document.getElementById('new-record-badge');
+  const restartBtn = document.getElementById('restart-btn');
+
+  // Геометрия холста (в CSS-пикселях)
+  const layout = {
+    width: 0,
+    height: 0,
+    dpr: 1,
+    boardX: 0,
+    boardY: 0,
+    boardSize: 0,
+    cellSize: 0,
+    cellGap: 0,
+    dockY: 0,
+    dockHeight: 0,
+    dockSlots: [
+      { x: 0, y: 0, w: 0, h: 0 },
+      { x: 0, y: 0, w: 0, h: 0 },
+      { x: 0, y: 0, w: 0, h: 0 }
+    ]
+  };
+
+  function loadBestScore() {
+    try {
+      const val = parseInt(localStorage.getItem('bloki_praha_best') || '0', 10);
+      return Number.isFinite(val) && val > 0 ? val : 0;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBestScore(val) {
+    try {
+      localStorage.setItem('bloki_praha_best', String(val));
+    } catch (_) {}
+  }
+
+  function updateSoundButtonUI() {
+    soundOnIcon.style.display = sound.muted ? 'none' : 'block';
+    soundOffIcon.style.display = sound.muted ? 'block' : 'none';
+  }
+
+  function updateScoreUI(bump = false) {
+    scoreEl.textContent = state.score.toLocaleString('ru-RU');
+    bestEl.textContent = state.bestScore.toLocaleString('ru-RU');
+    if (bump) {
+      scoreEl.classList.remove('bump');
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('bump');
+      setTimeout(() => scoreEl.classList.remove('bump'), 160);
+    }
+  }
+
+  /* =========================================================
+     5. ПРОВЕРКА ВОЗМОЖНОСТИ ПОСТАНОВКИ И УМНЫЙ РАНДОМ
+     ========================================================= */
+  function canPlaceShapeAt(board, shape, startRow, startCol) {
+    if (startRow < 0 || startCol < 0) return false;
+    if (startRow + shape.rows > GRID_SIZE || startCol + shape.cols > GRID_SIZE) return false;
+    for (let i = 0; i < shape.cells.length; i++) {
+      const cell = shape.cells[i];
+      if (board[startRow + cell.r][startCol + cell.c] !== null) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function canShapeFitAnywhere(board, shape) {
+    const maxR = GRID_SIZE - shape.rows;
+    const maxC = GRID_SIZE - shape.cols;
+    if (maxR < 0 || maxC < 0) return false;
+    for (let r = 0; r <= maxR; r++) {
+      for (let c = 0; c <= maxC; c++) {
+        if (canPlaceShapeAt(board, shape, r, c)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function hasAnyValidMove(board, pieces) {
+    for (let i = 0; i < pieces.length; i++) {
+      const p = pieces[i];
+      if (p && canShapeFitAnywhere(board, p.shape)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function pickRandomShape(fittingOnly = false, excludeIndices = null) {
+    const candidates = [];
+    for (let i = 0; i < SHAPES.length; i++) {
+      if (excludeIndices && excludeIndices.has(i)) continue;
+      if (!fittingOnly || canShapeFitAnywhere(state.grid, SHAPES[i])) {
+        candidates.push(i);
+      }
+    }
+    if (candidates.length === 0) {
+      // Фоллбэк: хотя бы 1x1
+      return SHAPES[0];
+    }
+    const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+    return SHAPES[chosenIdx];
+  }
+
+  function createDockPiece(shape, index) {
+    const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+    return {
+      uid: `${Date.now()}_${index}_${Math.random().toString(36).slice(2, 7)}`,
+      shape,
+      palette,
+      scale: 0.25,
+      targetScale: 1,
+      alpha: 0,
+      targetAlpha: 1,
+      spawnDelay: index * 0.055
+    };
+  }
+
+  function generateThreePieces() {
+    const fittingShapes = SHAPES.filter((s) => canShapeFitAnywhere(state.grid, s));
+    const chosen = [null, null, null];
+
+    // Гарантируем, что хотя бы одна фигура из трёх влезает на текущее поле
+    const guaranteedSlot = Math.floor(Math.random() * 3);
+    if (fittingShapes.length > 0) {
+      chosen[guaranteedSlot] = fittingShapes[Math.floor(Math.random() * fittingShapes.length)];
+    } else {
+      chosen[guaranteedSlot] = SHAPES[0];
+    }
+
+    // Остальные две подбираем с учётом заполненности поля
+    const fillRatio = countFilledCells() / (GRID_SIZE * GRID_SIZE);
+    for (let i = 0; i < 3; i++) {
+      if (chosen[i]) continue;
+      // Если поле заполнено сильнее чем на 65%, повышаем шанс более компактных/подходящих фигур
+      if (fillRatio > 0.65 && fittingShapes.length > 0 && Math.random() < 0.65) {
+        chosen[i] = fittingShapes[Math.floor(Math.random() * fittingShapes.length)];
+      } else {
+        chosen[i] = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+      }
+    }
+
+    for (let i = 0; i < 3; i++) {
+      state.dockPieces[i] = createDockPiece(chosen[i], i);
+    }
+
+    // Если вдруг ни одна фигура не помещается (например, при полностью забитом поле)
+    if (!hasAnyValidMove(state.grid, state.dockPieces)) {
+      triggerGameOver();
+    }
+  }
+
+  function countFilledCells() {
+    let n = 0;
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (state.grid[r][c] !== null) n++;
+      }
+    }
+    return n;
+  }
+
+  /* =========================================================
+     6. ОЧКИ, КОМБО, СЕРИИ (STREAK) И GAME OVER
+     ========================================================= */
+  function getComboLabel(linesCount, streak) {
+    if (linesCount >= 4) return 'UNBELIEVABLE!';
+    if (linesCount === 3) return 'AMAZING!';
+    if (linesCount === 2) return 'COMBO x2!';
+    if (streak >= 3) return `STREAK x${streak}!`;
+    if (streak === 2) return 'GREAT!';
+    return '';
+  }
+
+  function spawnFloatingText(text, subtext, x, y, color) {
+    state.floatingTexts.push({
+      text,
+      subtext: subtext || '',
+      x,
+      y,
+      vy: -54,
+      life: 0,
+      maxLife: 1.05,
+      color
+    });
+  }
+
+  function spawnLineParticles(rowsToClear, colsToClear) {
+    const cellSpan = layout.cellSize + layout.cellGap;
+    const cellSet = new Set();
+
+    for (const r of rowsToClear) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        cellSet.add(`${r},${c}`);
+      }
+    }
+    for (const c of colsToClear) {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        cellSet.add(`${r},${c}`);
+      }
+    }
+
+    // Ограничиваем общее количество частиц ради стабильных 60 FPS
+    const maxTotalParticles = 260;
+    const keys = Array.from(cellSet);
+    const perCell = Math.max(3, Math.min(8, Math.floor(maxTotalParticles / Math.max(1, keys.length))));
+
+    for (const key of keys) {
+      const [rStr, cStr] = key.split(',');
+      const r = Number(rStr);
+      const c = Number(cStr);
+      const cell = state.grid[r][c];
+      const pal = (cell && cell.palette) || PALETTES[Math.floor(Math.random() * PALETTES.length)];
+      const cx = layout.boardX + c * cellSpan + layout.cellSize * 0.5;
+      const cy = layout.boardY + r * cellSpan + layout.cellSize * 0.5;
+
+      for (let i = 0; i < perCell; i++) {
+        if (state.particles.length >= 340) break;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 65 + Math.random() * 230;
+        state.particles.push({
+          x: cx + (Math.random() - 0.5) * layout.cellSize * 0.5,
+          y: cy + (Math.random() - 0.5) * layout.cellSize * 0.5,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 45,
+          gravity: 480,
+          size: 3 + Math.random() * 5.5,
+          rot: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 0,
+          maxLife: 0.42 + Math.random() * 0.34,
+          color: i % 3 === 0 ? pal.light : (i % 2 === 0 ? pal.mid : pal.base),
+          glow: pal.glow
+        });
+      }
+    }
+  }
+
+  function commitPiecePlacement(dockIndex, startRow, startCol) {
+    const piece = state.dockPieces[dockIndex];
+    if (!piece || !canPlaceShapeAt(state.grid, piece.shape, startRow, startCol)) {
+      return false;
+    }
+
+    sound.playDrop();
+
+    // Устанавливаем клетки фигуры на поле
+    for (let i = 0; i < piece.shape.cells.length; i++) {
+      const cell = piece.shape.cells[i];
+      const rr = startRow + cell.r;
+      const cc = startCol + cell.c;
+      state.grid[rr][cc] = { palette: piece.palette };
+      state.cellPop[rr][cc] = 1.24; // лёгкий пружинистый отклик клетки
+    }
+
+    // Базовые очки за поставленные клетки
+    let gained = piece.shape.cellCount * 10;
+
+    // Проверяем заполненные строки и столбцы
+    const fullRows = [];
+    const fullCols = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      let full = true;
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (state.grid[r][c] === null) {
+          full = false;
+          break;
+        }
+      }
+      if (full) fullRows.push(r);
+    }
+
+    for (let c = 0; c < GRID_SIZE; c++) {
+      let full = true;
+      for (let r = 0; r < GRID_SIZE; r++) {
+        if (state.grid[r][c] === null) {
+          full = false;
+          break;
+        }
+      }
+      if (full) fullCols.push(c);
+    }
+
+    const linesCleared = fullRows.length + fullCols.length;
+    const cellSpan = layout.cellSize + layout.cellGap;
+    const centerX = layout.boardX + (startCol + piece.shape.cols * 0.5) * cellSpan;
+    const centerY = layout.boardY + (startRow + piece.shape.rows * 0.5) * cellSpan;
+
+    if (linesCleared > 0) {
+      // Увеличиваем серию (Streak) за закрытие линии подряд
+      state.streak += 1;
+      if (state.streak > state.maxStreak) {
+        state.maxStreak = state.streak;
+      }
+
+      // Множитель комбо за одновременные линии + бонус серии
+      const lineMult = linesCleared === 1 ? 1 : (linesCleared === 2 ? 2 : (linesCleared === 3 ? 3.5 : 5));
+      const streakBonusFactor = 1 + (state.streak - 1) * 0.25;
+      const totalMult = lineMult * streakBonusFactor;
+
+      if (linesCleared > state.maxCombo) {
+        state.maxCombo = linesCleared;
+      }
+
+      // Пересечения строк и столбцов (при закрытии и строки, и столбца) дают дополнительный бонус
+      const intersections = fullRows.length * fullCols.length;
+      const lineBasePoints = linesCleared * 100 + intersections * 60;
+      const clearPoints = Math.round(lineBasePoints * totalMult);
+      gained += clearPoints;
+
+      // Эффекты частиц и тряски экрана
+      spawnLineParticles(fullRows, fullCols);
+      if (linesCleared >= 2 || state.streak >= 3) {
+        state.shakeTime = 0.22 + Math.min(0.18, linesCleared * 0.04);
+        state.shakeMagnitude = Math.min(11, 4.5 + linesCleared * 1.8 + state.streak * 0.5);
+      } else {
+        state.shakeTime = 0.1;
+        state.shakeMagnitude = 2.5;
+      }
+
+      sound.playClear(linesCleared, Math.max(linesCleared, state.streak));
+
+      // Очищаем линии на поле
+      for (const r of fullRows) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          state.grid[r][c] = null;
+          state.cellPop[r][c] = 1;
+        }
+      }
+      for (const c of fullCols) {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          state.grid[r][c] = null;
+          state.cellPop[r][c] = 1;
+        }
+      }
+
+      const headline = getComboLabel(linesCleared, state.streak);
+      const badgeColor = linesCleared >= 3 ? '#ffbe2e' : (linesCleared === 2 ? '#c084fc' : '#34d399');
+      spawnFloatingText(
+        `+${gained}`, headline, clamp(centerX, layout.boardX + 60, layout.boardX + layout.boardSize - 60), clamp(centerY, layout.boardY + 40, layout.boardY + layout.boardSize - 30), badgeColor ); } else { // Если ни одной линии не закрыто — серия прерывается state.streak = 0; spawnFloatingText( `+${gained}`,
+        '',
+        clamp(centerX, layout.boardX + 45, layout.boardX + layout.boardSize - 45),
+        clamp(centerY, layout.boardY + 35, layout.boardY + layout.boardSize - 25),
+        '#e2e8f0'
+      );
+    }
+
+    state.score += gained;
+    if (state.score > state.bestScore) {
+      state.bestScore = state.score;
+      state.newRecordReached = true;
+      saveBestScore(state.bestScore);
+    }
+    updateScoreUI(true);
+
+    // Удаляем использованную фигуру из дока
+    state.dockPieces[dockIndex] = null;
+
+    // Проверяем, остались ли фигуры в доке
+    const remaining = state.dockPieces.filter(Boolean);
+    if (remaining.length === 0) {
+      generateThreePieces();
+    } else if (!hasAnyValidMove(state.grid, state.dockPieces)) {
+      triggerGameOver();
+    }
+
+    return true;
+  }
+
+  function triggerGameOver() {
+    if (state.isGameOver) return;
+    state.isGameOver = true;
+    state.gameOverAnimProgress = 0;
+    state.drag = null;
+    sound.playGameOver();
+
+    goScoreEl.textContent = state.score.toLocaleString('ru-RU');
+    goBestEl.textContent = state.bestScore.toLocaleString('ru-RU');
+    goComboEl.textContent = `x${state.maxCombo} · серия ${state.maxStreak}`;
+    newRecordBadge.classList.toggle('show', state.newRecordReached);
+
+    // Показываем окно статистики после плавного заполнения поля
+    setTimeout(() => {
+      if (state.isGameOver) {
+        overlayEl.classList.add('visible');
+      }
+    }, 680);
+  }
+
+  function resetGame() {
+    overlayEl.classList.remove('visible');
+    newRecordBadge.classList.remove('show');
+
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        state.grid[r][c] = null;
+        state.cellPop[r][c] = 1;
+      }
+    }
+
+    state.score = 0;
+    state.displayScore = 0;
+    state.streak = 0;
+    state.comboMultiplier = 1;
+    state.maxCombo = 1;
+    state.maxStreak = 0;
+    state.isGameOver = false;
+    state.gameOverAnimProgress = 0;
+    state.shakeTime = 0;
+    state.shakeMagnitude = 0;
+    state.particles = [];
+    state.floatingTexts = [];
+    state.drag = null;
+    state.newRecordReached = false;
+
+    updateScoreUI(false);
+    generateThreePieces();
+  }
+
+  /* =========================================================
+     7. АДАПТИВНАЯ ГЕОМЕТРИЯ И RETINA/4K МАСШТАБИРОВАНИЕ
+     ========================================================= */
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(280, rect.width);
+    const h = Math.max(340, rect.height);
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    layout.width = w;
+    layout.height = h;
+    layout.dpr = dpr;
+
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Вертикальное распределение: поле 8x8 сверху/по центру, док из 3 фигур снизу
+    const dockReserve = clamp(h * 0.23, 92, 148);
+    const gapBetweenBoardAndDock = clamp(h * 0.025, 10, 22);
+    const availBoardH = Math.max(180, h - dockReserve - gapBetweenBoardAndDock - 8);
+    const availBoardW = Math.max(180, w - 12);
+
+    const boardSize = Math.floor(Math.min(availBoardW, availBoardH, 520));
+    const cellGap = Math.max(3, Math.round(boardSize * 0.011));
+    const cellSize = Math.floor((boardSize - cellGap * (GRID_SIZE + 1)) / GRID_SIZE);
+    const exactBoardSize = cellSize * GRID_SIZE + cellGap * (GRID_SIZE + 1);
+
+    layout.boardSize = exactBoardSize;
+    layout.cellSize = cellSize;
+    layout.cellGap = cellGap;
+    layout.boardX = Math.floor((w - exactBoardSize) * 0.5);
+    layout.boardY = Math.max(4, Math.floor((h - exactBoardSize - gapBetweenBoardAndDock - dockReserve) * 0.5));
+
+    layout.dockY = layout.boardY + exactBoardSize + gapBetweenBoardAndDock;
+    layout.dockHeight = Math.max(82, Math.min(dockReserve, h - layout.dockY - 4));
+
+    const dockWidth = Math.min(w - 8, 520);
+    const dockStartX = (w - dockWidth) * 0.5;
+    const slotGap = 8;
+    const slotW = (dockWidth - slotGap * 2) / 3;
+
+    for (let i = 0; i < 3; i++) {
+      layout.dockSlots[i] = {
+        x: dockStartX + i * (slotW + slotGap),
+        y: layout.dockY,
+        w: slotW,
+        h: layout.dockHeight
+      };
+    }
+  }
+
+  /* =========================================================
+     8. DRAG-AND-DROP (МЫШЬ + TOUCH, ПОДЪЁМ НАД ПАЛЬЦЕМ)
+     ========================================================= */
+  function clamp(v, min, max) {
+    return v < min ? min : (v > max ? max : v);
+  }
+
+  function getCanvasCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  }
+
+  function getPieceOriginScreenPos(drag) {
+    // При касании/перетаскивании приподнимаем фигуру над пальцем/курсором по оси Y (~66px)
+    // и масштабируем до 100% размера клетки игрового поля
+    const liftY = drag.isTouch ? 68 : 42;
+    const cellSpan = layout.cellSize + layout.cellGap;
+    const pieceW = drag.piece.shape.cols * cellSpan - layout.cellGap;
+    const pieceH = drag.piece.shape.rows * cellSpan - layout.cellGap;
+
+    const topLeftX = drag.x - pieceW * 0.5;
+    const topLeftY = drag.y - liftY - pieceH * 0.5;
+    return { topLeftX, topLeftY };
+  }
+
+  function updateDragHoverTarget(drag) {
+    const { topLeftX, topLeftY } = getPieceOriginScreenPos(drag);
+    const cellSpan = layout.cellSize + layout.cellGap;
+
+    // Центр первой клетки фигуры (r=0, c=0)
+    const firstCellCenterX = topLeftX + layout.cellSize * 0.5;
+    const firstCellCenterY = topLeftY + layout.cellSize * 0.5;
+
+    const col = Math.round((firstCellCenterX - (layout.boardX + layout.cellGap)) / cellSpan);
+    const row = Math.round((firstCellCenterY - (layout.boardY + layout.cellGap)) / cellSpan);
+
+    // Проверяем, находится ли фигура достаточно близко к игровому полю
+    const boardLeft = layout.boardX - layout.cellSize * 1.1;
+    const boardRight = layout.boardX + layout.boardSize + layout.cellSize * 1.1;
+    const boardTop = layout.boardY - layout.cellSize * 1.1;
+    const boardBottom = layout.boardY + layout.boardSize + layout.cellSize * 1.1;
+
+    const pieceCenterX = topLeftX + (drag.piece.shape.cols * cellSpan) * 0.5;
+    const pieceCenterY = topLeftY + (drag.piece.shape.rows * cellSpan) * 0.5;
+
+    const nearBoard =
+      pieceCenterX >= boardLeft &&
+      pieceCenterX <= boardRight &&
+      pieceCenterY >= boardTop &&
+      pieceCenterY <= boardBottom;
+
+    if (nearBoard && canPlaceShapeAt(state.grid, drag.piece.shape, row, col)) {
+      drag.hoverRow = row;
+      drag.hoverCol = col;
+      drag.canPlace = true;
+
+      // Вычисляем, какие строки и столбцы очистятся при постановке
+      const simGrid = state.grid.map((rArr) => rArr.slice());
+      for (const cell of drag.piece.shape.cells) {
+        simGrid[row + cell.r][col + cell.c] = { palette: drag.piece.palette };
+      }
+
+      const clearRows = new Set();
+      const clearCols = new Set();
+
+      for (let r = 0; r < GRID_SIZE; r++) {
+        let full = true;
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (!simGrid[r][c]) {
+            full = false;
+            break;
+          }
+        }
+        if (full) clearRows.add(r);
+      }
+
+      for (let c = 0; c < GRID_SIZE; c++) {
+        let full = true;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          if (!simGrid[r][c]) {
+            full = false;
+            break;
+          }
+        }
+        if (full) clearCols.add(c);
+      }
+
+      drag.clearRows = clearRows;
+      drag.clearCols = clearCols;
+    } else {
+      drag.hoverRow = null;
+      drag.hoverCol = null;
+      drag.canPlace = false;
+      drag.clearRows.clear();
+      drag.clearCols.clear();
+    }
+  }
+
+  function handlePointerDown(e) {
+    if (state.isGameOver) return;
+    sound.unlock();
+
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    for (let i = 0; i < 3; i++) {
+      const piece = state.dockPieces[i];
+      if (!piece) continue;
+      const slot = layout.dockSlots[i];
+      // Удобная зона захвата вокруг слота фигуры
+      if (
+        pt.x >= slot.x - 4 &&
+        pt.x <= slot.x + slot.w + 4 &&
+        pt.y >= slot.y - 8 &&
+        pt.y <= slot.y + slot.h + 8
+      ) {
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch (_) {}
+
+        const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+        state.drag = {
+          dockIndex: i,
+          pointerId: e.pointerId,
+          piece,
+          x: pt.x,
+          y: pt.y,
+          isTouch,
+          dragScale: 0.72,
+          targetDragScale: 1.0,
+          hoverRow: null,
+          hoverCol: null,
+          canPlace: false,
+          clearRows: new Set(),
+          clearCols: new Set()
+        };
+        updateDragHoverTarget(state.drag);
+        sound.playPickup();
+        return;
+      }
+    }
+  }
+
+  function handlePointerMove(e) {
+    if (!state.drag || state.drag.pointerId !== e.pointerId) return;
+    const pt = getCanvasCoords(e.clientX, e.clientY);
+    state.drag.x = pt.x;
+    state.drag.y = pt.y;
+    updateDragHoverTarget(state.drag);
+  }
+
+  function finishPointerDrag(e, commit) {
+    if (!state.drag || state.drag.pointerId !== e.pointerId) return;
+    const drag = state.drag;
+    state.drag = null;
+
+    if (commit && drag.canPlace && drag.hoverRow !== null && drag.hoverCol !== null) {
+      commitPiecePlacement(drag.dockIndex, drag.hoverRow, drag.hoverCol);
+    } else if (commit && drag.hoverRow !== null) {
+      sound.playInvalid();
+    }
+  }
+
+  canvas.addEventListener('pointerdown', handlePointerDown);
+  canvas.addEventListener('pointermove', handlePointerMove);
+  canvas.addEventListener('pointerup', (e) => finishPointerDrag(e, true));
+  canvas.addEventListener('pointercancel', (e) => finishPointerDrag(e, false));
+
+  soundBtn.addEventListener('click', () => {
+    sound.setMuted(!sound.muted);
+    updateSoundButtonUI();
+  });
+
+  restartBtn.addEventListener('click', () => {
+    sound.unlock();
+    resetGame();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     9. ОТРИСОВКА ОБЪЁМНЫХ ГЛЯНЦЕВЫХ БЛОКОВ И ИНТЕРФЕЙСА
+     ========================================================= */
+  function roundRectPath(c2d, x, y, w, h, r) {
+    const rad = Math.min(r, w * 0.5, h * 0.5);
+    c2d.beginPath();
+    c2d.moveTo(x + rad, y);
+    c2d.arcTo(x + w, y, x + w, y + h, rad);
+    c2d.arcTo(x + w, y + h, x, y + h, rad);
+    c2d.arcTo(x, y + h, x, y, rad);
+    c2d.arcTo(x, y, x + w, y, rad);
+    c2d.closePath();
+  }
+
+  function drawGlossyBlock(c2d, x, y, size, palette, alpha = 1, popScale = 1, isPreview = false) {
+    if (size <= 1 || alpha <= 0.01) return;
+    c2d.save();
+    c2d.globalAlpha = alpha;
+
+    const cx = x + size * 0.5;
+    const cy = y + size * 0.5;
+    if (popScale !== 1) {
+      c2d.translate(cx, cy);
+      c2d.scale(popScale, popScale);
+      c2d.translate(-cx, -cy);
+    }
+
+    const radius = Math.max(4, size * 0.2);
+
+    // Нижняя объёмная тень блока
+    c2d.fillStyle = 'rgba(2, 6, 17, 0.45)';
+    roundRectPath(c2d, x, y + Math.max(1.5, size * 0.045), size, size, radius);
+    c2d.fill();
+
+    // Основной градиент блока
+    const grad = c2d.createLinearGradient(x, y, x + size * 0.2, y + size);
+    grad.addColorStop(0, palette.mid);
+    grad.addColorStop(0.55, palette.base);
+    grad.addColorStop(1, palette.dark);
+
+    c2d.fillStyle = grad;
+    roundRectPath(c2d, x, y, size, size, radius);
+    c2d.fill();
+
+    // Внутренняя объёмная фаска (bevel)
+    const inset = Math.max(1.5, size * 0.08);
+    if (size - inset * 2 > 2) {
+      const innerGrad = c2d.createLinearGradient(x, y + inset, x, y + size - inset);
+      innerGrad.addColorStop(0, 'rgba(255, 255, 255, 0.26)');
+      innerGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.04)');
+      innerGrad.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+
+      c2d.fillStyle = innerGrad;
+      roundRectPath(c2d, x + inset, y + inset, size - inset * 2, size - inset * 2, Math.max(2, radius * 0.72));
+      c2d.fill();
+    }
+
+    // Глянцевый верхний блик
+    const glossH = size * 0.34;
+    const glossGrad = c2d.createLinearGradient(x, y, x, y + glossH);
+    glossGrad.addColorStop(0, 'rgba(255, 255, 255, 0.52)');
+    glossGrad.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+    c2d.fillStyle = glossGrad;
+    roundRectPath(
+      c2d,
+      x + inset * 1.1,
+      y + inset * 0.9,
+      Math.max(1, size - inset * 2.2),
+      glossH,
+      Math.max(2, radius * 0.65)
+    );
+    c2d.fill();
+
+    // Тонкая светлая окантовка сверху и слева
+    c2d.strokeStyle = isPreview ? 'rgba(255, 255, 255, 0.72)' : 'rgba(255, 255, 255, 0.32)';
+    c2d.lineWidth = Math.max(1, size * 0.03);
+    roundRectPath(c2d, x + 0.5, y + 0.5, size - 1, size - 1, radius);
+    c2d.stroke();
+
+    c2d.restore();
+  }
+
+  function drawBoard(c2d) {
+    const { boardX, boardY, boardSize, cellSize, cellGap } = layout;
+
+    // Рамка игрового поля
+    c2d.save();
+    const framePad = 8;
+    const frameX = boardX - framePad;
+    const frameY = boardY - framePad;
+    const frameW = boardSize + framePad * 2;
+    const frameH = boardSize + framePad * 2;
+
+    c2d.fillStyle = 'rgba(10, 17, 36, 0.78)';
+    roundRectPath(c2d, frameX, frameY, frameW, frameH, 20);
+    c2d.fill();
+
+    c2d.strokeStyle = 'rgba(138, 174, 255, 0.16)';
+    c2d.lineWidth = 1.2;
+    roundRectPath(c2d, frameX + 0.5, frameY + 0.5, frameW - 1, frameH - 1, 20);
+    c2d.stroke();
+
+    // Подсветка строк и столбцов, которые очистятся при постановке фигуры
+    const clearRows = state.drag ? state.drag.clearRows : null;
+    const clearCols = state.drag ? state.drag.clearCols : null;
+    const previewPalette = state.drag ? state.drag.piece.palette : null;
+
+    if (clearRows && clearCols && (clearRows.size > 0 || clearCols.size > 0)) {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (clearRows.has(r) || clearCols.has(c)) {
+            const cx = boardX + cellGap + c * (cellSize + cellGap);
+            const cy = boardY + cellGap + r * (cellSize + cellGap);
+            c2d.fillStyle = previewPalette ? previewPalette.glow : 'rgba(255, 215, 100, 0.28)';
+            roundRectPath(c2d, cx - 2, cy - 2, cellSize + 4, cellSize + 4, Math.max(5, cellSize * 0.22));
+            c2d.fill();
+          }
+        }
+      }
+    }
+
+    // Пустые клетки сетки 8x8 и установленные блоки
+    const cellRadius = Math.max(4, cellSize * 0.19);
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const cx = boardX + cellGap + c * (cellSize + cellGap);
+        const cy = boardY + cellGap + r * (cellSize + cellGap);
+
+        const isLineHighlighted =
+          (clearRows && clearRows.has(r)) || (clearCols && clearCols.has(c));
+
+        c2d.fillStyle = isLineHighlighted
+          ? 'rgba(255, 255, 255, 0.16)'
+          : 'rgba(22, 34, 66, 0.72)';
+        roundRectPath(c2d, cx, cy, cellSize, cellSize, cellRadius);
+        c2d.fill();
+
+        c2d.strokeStyle = isLineHighlighted
+          ? 'rgba(255, 255, 255, 0.45)'
+          : 'rgba(130, 165, 255, 0.08)';
+        c2d.lineWidth = 1;
+        roundRectPath(c2d, cx + 0.5, cy + 0.5, cellSize - 1, cellSize - 1, cellRadius);
+        c2d.stroke();
+
+        const occupant = state.grid[r][c];
+        if (occupant) {
+          drawGlossyBlock(
+            c2d,
+            cx,
+            cy,
+            cellSize,
+            occupant.palette,
+            1,
+            state.cellPop[r][c],
+            false
+          );
+        }
+      }
+    }
+
+    // Ghost-preview при наведении фигуры
+    if (state.drag && state.drag.canPlace && state.drag.hoverRow !== null && state.drag.hoverCol !== null) {
+      const { shape, palette } = state.drag.piece;
+      const hr = state.drag.hoverRow;
+      const hc = state.drag.hoverCol;
+
+      for (let i = 0; i < shape.cells.length; i++) {
+        const cell = shape.cells[i];
+        const rr = hr + cell.r;
+        const cc = hc + cell.c;
+        const cx = boardX + cellGap + cc * (cellSize + cellGap);
+        const cy = boardY + cellGap + rr * (cellSize + cellGap);
+
+        drawGlossyBlock(c2d, cx, cy, cellSize, palette, 0.42, 1, true);
+
+        c2d.strokeStyle = palette.light;
+        c2d.lineWidth = 1.6;
+        roundRectPath(c2d, cx + 1, cy + 1, cellSize - 2, cellSize - 2, cellRadius);
+        c2d.stroke();
+      }
+    }
+
+    // Анимация заполнения экрана при Game Over
+    if (state.isGameOver && state.gameOverAnimProgress > 0) {
+      const totalCells = GRID_SIZE * GRID_SIZE;
+      const revealCount = Math.floor(state.gameOverAnimProgress * totalCells);
+      for (let idx = 0; idx < revealCount; idx++) {
+        const r = Math.floor(idx / GRID_SIZE);
+        const c = idx % GRID_SIZE;
+        if (!state.grid[r][c]) {
+          const cx = boardX + cellGap + c * (cellSize + cellGap);
+          const cy = boardY + cellGap + r * (cellSize + cellGap);
+          const pal = PALETTES[(r * 3 + c) % PALETTES.length];
+          drawGlossyBlock(c2d, cx, cy, cellSize, pal, 0.55, 0.94, false);
+        }
+      }
+    }
+
+    c2d.restore();
+  }
+
+  function drawDock(c2d) {
+    c2d.save();
+    for (let i = 0; i < 3; i++) {
+      const slot = layout.dockSlots[i];
+      const piece = state.dockPieces[i];
+
+      // Лёгкая подсветка слота
+      c2d.fillStyle = 'rgba(13, 22, 46, 0.42)';
+      roundRectPath(c2d, slot.x, slot.y, slot.w, slot.h, 16);
+      c2d.fill();
+
+      c2d.strokeStyle = 'rgba(148, 178, 255, 0.09)';
+      c2d.lineWidth = 1;
+      roundRectPath(c2d, slot.x + 0.5, slot.y + 0.5, slot.w - 1, slot.h - 1, 16);
+      c2d.stroke();
+
+      // Если фигура сейчас перетаскивается — в слоте не рисуем её
+      if (!piece || (state.drag && state.drag.dockIndex === i)) continue;
+
+      const maxW = slot.w - 20;
+      const maxH = slot.h - 18;
+      const previewCellBase = Math.min(
+        maxW / Math.max(1, piece.shape.cols),
+        maxH / Math.max(1, piece.shape.rows),
+        layout.cellSize * 0.68
+      );
+      const cellSz = previewCellBase * piece.scale;
+      const gapSz = Math.max(2, cellSz * 0.12);
+      const span = cellSz + gapSz;
+
+      const fullW = piece.shape.cols * span - gapSz;
+      const fullH = piece.shape.rows * span - gapSz;
+      const startX = slot.x + (slot.w - fullW) * 0.5;
+      const startY = slot.y + (slot.h - fullH) * 0.5;
+
+      for (let k = 0; k < piece.shape.cells.length; k++) {
+        const cell = piece.shape.cells[k];
+        const bx = startX + cell.c * span;
+        const by = startY + cell.r * span;
+        drawGlossyBlock(c2d, bx, by, cellSz, piece.palette, piece.alpha, 1, false);
+      }
+    }
+    c2d.restore();
+  }
+
+  function drawDraggedPiece(c2d) {
+    if (!state.drag) return;
+    const { piece, dragScale } = state.drag;
+    const { topLeftX, topLeftY } = getPieceOriginScreenPos(state.drag);
+    const cellSpan = layout.cellSize + layout.cellGap;
+
+    c2d.save();
+    const centerX = topLeftX + (piece.shape.cols * cellSpan) * 0.5;
+    const centerY = topLeftY + (piece.shape.rows * cellSpan) * 0.5;
+
+    c2d.translate(centerX, centerY);
+    c2d.scale(dragScale, dragScale);
+    c2d.translate(-centerX, -centerY);
+
+    for (let i = 0; i < piece.shape.cells.length; i++) {
+      const cell = piece.shape.cells[i];
+      const bx = topLeftX + cell.c * cellSpan;
+      const by = topLeftY + cell.r * cellSpan;
+
+      // Мягкая тень под парящей фигурой
+      c2d.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      roundRectPath(c2d, bx + 2, by + 10, layout.cellSize, layout.cellSize, Math.max(4, layout.cellSize * 0.2));
+      c2d.fill();
+
+      drawGlossyBlock(c2d, bx, by, layout.cellSize, piece.palette, 0.98, 1.02, false);
+    }
+    c2d.restore();
+  }
+
+  function drawParticlesAndTexts(c2d) {
+    // Частицы разлёта при очистке линий
+    for (let i = 0; i < state.particles.length; i++) {
+      const p = state.particles[i];
+      const t = p.life / p.maxLife;
+      const alpha = Math.max(0, 1 - t);
+
+      c2d.save();
+      c2d.globalAlpha = alpha;
+      c2d.translate(p.x, p.y);
+      c2d.rotate(p.rot);
+      c2d.fillStyle = p.color;
+      roundRectPath(c2d, -p.size * 0.5, -p.size * 0.5, p.size, p.size, 2);
+      c2d.fill();
+      c2d.restore();
+    }
+
+    // Всплывающие очки и надписи комбо/серий
+    for (let i = 0; i < state.floatingTexts.length; i++) {
+      const ft = state.floatingTexts[i];
+      const t = ft.life / ft.maxLife;
+      const alpha = t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.3);
+      const scale = t < 0.15 ? 0.75 + (t / 0.15) * 0.32 : 1.07 - (t - 0.15) * 0.12;
+
+      c2d.save();
+      c2d.globalAlpha = alpha;
+      c2d.translate(ft.x, ft.y);
+      c2d.scale(scale, scale);
+      c2d.textAlign = 'center';
+      c2d.textBaseline = 'middle';
+
+      if (ft.subtext) {
+        c2d.font = '900 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        c2d.lineWidth = 4;
+        c2d.strokeStyle = 'rgba(5, 9, 20, 0.88)';
+        c2d.strokeText(ft.subtext, 0, -14);
+        c2d.fillStyle = ft.color;
+        c2d.fillText(ft.subtext, 0, -14);
+      }
+
+      c2d.font = '900 22px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      c2d.lineWidth = 4.5;
+      c2d.strokeStyle = 'rgba(5, 9, 20, 0.88)';
+      c2d.strokeText(ft.text, 0, ft.subtext ? 9 : 0);
+      c2d.fillStyle = '#ffffff';
+      c2d.fillText(ft.text, 0, ft.subtext ? 9 : 0);
+
+      c2d.restore();
+    }
+  }
+
+  /* =========================================================
+     10. ОСНОВНОЙ ЦИКЛ REQUESTANIMATIONFRAME (60 FPS)
+     ========================================================= */
+  function update(dt) {
+    // Пружинистая усадка клеток после постановки фигуры
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) {
+        if (state.cellPop[r][c] !== 1) {
+          state.cellPop[r][c] += (1 - state.cellPop[r][c]) * Math.min(1, dt * 16);
+          if (Math.abs(state.cellPop[r][c] - 1) < 0.005) {
+            state.cellPop[r][c] = 1;
+          }
+        }
+      }
+    }
+
+    // Плавное появление фигур в доке
+    for (let i = 0; i < 3; i++) {
+      const p = state.dockPieces[i];
+      if (!p) continue;
+      if (p.spawnDelay > 0) {
+        p.spawnDelay -= dt;
+        continue;
+      }
+      p.scale += (p.targetScale - p.scale) * Math.min(1, dt * 14);
+      p.alpha += (p.targetAlpha - p.alpha) * Math.min(1, dt * 14);
+    }
+
+    // Масштабирование перетаскиваемой фигуры до 100% сетки
+    if (state.drag) {
+      state.drag.dragScale += (state.drag.targetDragScale - state.drag.dragScale) * Math.min(1, dt * 18);
+    }
+
+    // Тряска экрана при сгорании линий
+    if (state.shakeTime > 0) {
+      state.shakeTime = Math.max(0, state.shakeTime - dt);
+    }
+
+    // Анимация заполнения экрана при Game Over
+    if (state.isGameOver && state.gameOverAnimProgress < 1) {
+      state.gameOverAnimProgress = Math.min(1, state.gameOverAnimProgress + dt * 1.65);
+    }
+
+    // Обновление частиц
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const pt = state.particles[i];
+      pt.life += dt;
+      if (pt.life >= pt.maxLife) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      pt.vy += pt.gravity * dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.rot += pt.vRot * dt;
+    }
+
+    // Обновление всплывающих текстов
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.life += dt;
+      if (ft.life >= ft.maxLife) {
+        state.floatingTexts.splice(i, 1);
+        continue;
+      }
+      ft.y += ft.vy * dt;
+      ft.vy *= Math.pow(0.2, dt);
+    }
+  }
+
+  function render() {
+    ctx.save();
+    ctx.setTransform(layout.dpr, 0, 0, layout.dpr, 0, 0);
+    ctx.clearRect(0, 0, layout.width, layout.height);
+
+    if (state.shakeTime > 0) {
+      const intensity = state.shakeMagnitude * (state.shakeTime / 0.25);
+      const sx = (Math.random() - 0.5) * 2 * intensity;
+      const sy = (Math.random() - 0.5) * 2 * intensity;
+      ctx.translate(sx, sy);
+    }
+
+    drawBoard(ctx);
+    drawDock(ctx);
+    drawParticlesAndTexts(ctx);
+    drawDraggedPiece(ctx);
+
+    ctx.restore();
+  }
+
+  function loop(timestamp) {
+    if (!state.lastTime) state.lastTime = timestamp;
+    const rawDt = (timestamp - state.lastTime) / 1000;
+    state.lastTime = timestamp;
+    const dt = Math.min(rawDt, 0.05); // защита от скачков при переключении вкладок
+
+    update(dt);
+    render();
+
+    requestAnimationFrame(loop);
+  }
+
+  /* =========================================================
+     11. СТАРТ ИГРЫ
+     ========================================================= */
+  state.bestScore = loadBestScore();
+  updateSoundButtonUI();
+  updateScoreUI(false);
+  resizeCanvas();
+  generateThreePieces();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
